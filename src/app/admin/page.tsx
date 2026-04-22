@@ -61,9 +61,8 @@ export default function AdminPage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-admin-password": adminPassword,
         },
-        body: JSON.stringify({ rows }),
+        body: JSON.stringify({ rows, adminPassword: adminPassword.trim() }),
       });
 
       const payload = (await response.json()) as {

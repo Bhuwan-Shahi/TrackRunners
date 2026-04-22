@@ -14,8 +14,7 @@ function splitIntoBatches<T>(items: T[], batchSize: number): T[][] {
 }
 
 export async function POST(request: Request) {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  const providedPassword = request.headers.get("x-admin-password");
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
 
   if (!adminPassword) {
     return NextResponse.json(
@@ -24,15 +23,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (providedPassword !== adminPassword) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  let payload: { rows?: Record<string, unknown>[] };
+  let payload: { rows?: Record<string, unknown>[]; adminPassword?: string };
   try {
-    payload = (await request.json()) as { rows?: Record<string, unknown>[] };
+    payload = (await request.json()) as { rows?: Record<string, unknown>[]; adminPassword?: string };
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+  }
+
+  const providedPassword = payload.adminPassword?.trim();
+  if (providedPassword !== adminPassword) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const rows = Array.isArray(payload.rows) ? payload.rows : [];
