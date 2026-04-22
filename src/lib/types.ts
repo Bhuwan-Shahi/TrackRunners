@@ -1,0 +1,46 @@
+export type Runner = {
+  id: number;
+  invoice?: string | null;
+  uuid?: string | null;
+  is_active?: boolean | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  registered_by?: string | null;
+  user?: string | null;
+  category?: string | null;
+  price_applied?: string | null;
+  addon_quantity?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  gender?: string | null;
+  email?: string | null;
+  dob?: string | null;
+  address?: string | null;
+  zip_code?: string | null;
+  city?: string | null;
+  country?: string | null;
+  phone_number?: string | null;
+  organization?: string | null;
+  blood_group?: string | null;
+  emergency_name?: string | null;
+  emergency_contact?: string | null;
+  relation?: string | null;
+  user_indexes?: string | null;
+  user_note?: string | null;
+  size_preference?: string | null;
+  bib?: string | null;
+  base_ticket_amount?: number | null;
+  total_addons_amount?: number | null;
+  bill_amount?: number | null;
+  is_cancelled?: boolean | null;
+  cancel_remarks?: string | null;
+  is_refunded?: boolean | null;
+  addons?: string | null;
+  addon_hostel?: string | null;
+  addon_tshirt?: string | null;
+};
+
+export type ParsedIndexes = {
+  ITRA?: string;
+  UTMB?: string;
+};

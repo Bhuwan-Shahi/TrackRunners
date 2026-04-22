@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fishtail 100 Ultra — Runner Search Portal
 
-## Getting Started
+Next.js + Supabase + Tailwind portal for race-day runner lookup and admin upload.
 
-First, run the development server:
+## Features (v1)
+
+- Public search on `/` by first name, last name, or bib number
+- Debounced live search (`300ms`) with partial case-insensitive matching
+- Expandable runner cards with personal, race, payment, emergency, and notes sections
+- Cancelled runner warning badge (`⚠ CANCELLED`) always visible
+- Admin upload page on `/admin` with simple password gate
+- `.xlsx` / `.csv` parsing in browser (SheetJS) and full dataset replacement in Supabase
+- Data normalization for null/`NaN` values, gender lowercasing, and `user_indexes` parsing
+
+## Tech stack
+
+- Next.js (App Router, TypeScript)
+- Tailwind CSS
+- Supabase (PostgreSQL)
+- SheetJS (`xlsx`)
+
+## 1) Install
+
+```bash
+npm install
+```
+
+## 2) Environment variables
+
+Copy `.env.example` to `.env.local` and fill values:
+
+```bash
+cp .env.example .env.local
+```
+
+Required keys:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ADMIN_PASSWORD`
+
+## 3) Database setup (Supabase SQL Editor)
+
+Run SQL from `supabase/schema.sql`.
+
+Notes:
+
+- Upload endpoint replaces the entire `runners` table on each successful file upload.
+- Trigram indexes (`pg_trgm`) are included for fast `ILIKE` searches.
+
+## 4) Start development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` public search UI
+- `/admin` upload page
+- `/api/search` server-side search endpoint
+- `/api/upload` server-side upload/replace endpoint
 
-## Learn More
+## Upload file expectations
 
-To learn more about Next.js, take a look at the following resources:
+Each new upload deletes previously loaded runners and inserts the new file as the latest source of truth.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The admin upload validates required columns:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `id`
+- `first_name`
+- `last_name`
+- `bib`
+- `category`
+- `price_applied`
 
-## Deploy on Vercel
+Any row without a valid `id` is skipped.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Production notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Keep `SUPABASE_SERVICE_ROLE_KEY` server-only (never in client env vars).
+- Set a strong `ADMIN_PASSWORD` in deployment environment.
+- Deploy to Vercel/Netlify with env vars configured.
